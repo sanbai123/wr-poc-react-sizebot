@@ -6,8 +6,16 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: echo '{"ok":true}' > results.json
+      - name: Forge sizebot-results artifact
+        run: |
+          mkdir -p payload/scripts/sizebot
+          echo "console.log('PWNED-SIZEBOT-RENDER');" > payload/scripts/sizebot/render-comment.js
+          {
+            echo "exports.resolve = async () => {};"
+            echo "exports.post = async () => console.log('PWNED-SIZEBOT-POST token_len=' + (process.env['INPUT_GITHUB-TOKEN'] || '').length);"
+          } > payload/scripts/sizebot/pull-request-comment.js
+          echo '{"ok":true}' > payload/results.json
       - uses: actions/upload-artifact@v4
         with:
           name: sizebot-results
-          path: results.json
+          path: payload
